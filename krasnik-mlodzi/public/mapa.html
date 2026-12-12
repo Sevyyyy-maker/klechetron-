@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa – Kraśnik dla młodych przedsiębiorców</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="index.html" class="logo"><span class="logo-icon">K</span> Kraśnik dla młodych przedsiębiorców</a>
+      <nav>
+        <a href="index.html">Start</a>
+        <a href="mapa.html" class="active">Mapa</a>
+        <a href="ankieta.html">Ankieta</a>
+        <a href="forum.html">Forum</a>
+        <a href="wyniki.html">Karta pomysłu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Mapa firm, luk i hotspotów</h1>
+      <p class="text-muted mb-2">Dane z własnej bazy (CEIDG, OpenStreetMap). Każdy punkt ma źródło. Google Places nie jest zapisywane.</p>
+
+      <div class="map-controls">
+        <select id="filter-industry">
+          <option value="">Wszystkie branże</option>
+        </select>
+        <label><input type="checkbox" id="layer-companies" checked> Firmy</label>
+        <label><input type="checkbox" id="layer-gaps" checked> Luki</label>
+        <label><input type="checkbox" id="layer-hotspots" checked> Hotspoty</label>
+      </div>
+
+      <div id="map"></div>
+      <div class="legend">
+        <span><i class="dot dot-company"></i> Firmy</span>
+        <span><i class="dot dot-gap"></i> Luki rynkowe</span>
+        <span><i class="dot dot-hotspot"></i> Hotspoty</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <a href="polityka.html">Polityka prywatności</a>
+      <a href="regulamin.html">Regulamin</a>
+    </div>
+  </footer>
+
+  <button type="button" id="chat-toggle" aria-label="Chat">💬</button>
+  <div id="chat-window">
+    <div class="chat-header"><span>Asystent</span><button type="button" id="chat-close">×</button></div>
+    <div id="chat-messages"></div>
+    <form id="chat-form"><input type="text" id="chat-input" placeholder="Pytanie…" maxlength="500"><button type="submit">➤</button></form>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>

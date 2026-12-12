@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ankieta – Kraśnik dla młodych przedsiębiorców</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="index.html" class="logo"><span class="logo-icon">K</span> Kraśnik dla młodych przedsiębiorców</a>
+      <nav>
+        <a href="index.html">Start</a>
+        <a href="mapa.html">Mapa</a>
+        <a href="ankieta.html" class="active">Ankieta</a>
+        <a href="forum.html">Forum</a>
+        <a href="wyniki.html">Karta pomysłu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Ankieta mieszkańców</h1>
+      <p class="text-muted mb-2">Anonimowa. Wyniki pomagają ocenić zapotrzebowanie na usługi w Kraśniku.</p>
+
+      <!-- Slot na gotowy kod ankiety / własny formularz demonstracyjny -->
+      <div id="ankieta-slot">
+        <form class="panel" id="demo-survey">
+          <input type="hidden" name="survey_slug" value="mieszkancy-2025">
+          <input type="hidden" name="source_type" id="src-type" value="web">
+          <input type="hidden" name="variant" id="variant" value="plain">
+          <input type="hidden" name="qr_code" id="qr-code" value="">
+          <input type="text" name="hp" class="hidden" tabindex="-1" autocomplete="off">
+
+          <label>Czego najbardziej brakuje Ci w Kraśniku? (usługi)</label>
+          <select name="answers[brakuje]" required>
+            <option value="">— wybierz —</option>
+            <option value="edukacja">Zajęcia edukacyjne / korepetycje</option>
+            <option value="gastronomia">Gastronomia / kawiarnie</option>
+            <option value="naprawy">Usługi naprawcze</option>
+            <option value="wellness">Wellness / sport / masaż</option>
+            <option value="it">Usługi IT / cyfrowe</option>
+            <option value="inne">Inne</option>
+          </select>
+
+          <label>Czy skorzystał(a)byś z nowej lokalnej usługi w tej kategorii?</label>
+          <select name="answers[skorzystam]" required>
+            <option value="">— wybierz —</option>
+            <option value="tak">Tak</option>
+            <option value="moze">Może</option>
+            <option value="nie">Nie</option>
+          </select>
+
+          <label>Komentarz (opcjonalnie)</label>
+          <textarea name="answers[komentarz]" maxlength="500"></textarea>
+
+          <button type="submit" class="btn btn-primary mt-2">Wyślij ankietę</button>
+          <div id="survey-thanks" class="alert alert-success mt-2 hidden">Dziękujemy za wypełnienie ankiety!</div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <a href="polityka.html">Polityka prywatności</a>
+    </div>
+  </footer>
+
+  <button type="button" id="chat-toggle">💬</button>
+  <div id="chat-window">
+    <div class="chat-header"><span>Asystent</span><button type="button" id="chat-close">×</button></div>
+    <div id="chat-messages"></div>
+    <form id="chat-form"><input type="text" id="chat-input" maxlength="500"><button type="submit">➤</button></form>
+  </div>
+
+  <script src="js/chat.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      if (params.get('qr')) document.getElementById('qr-code').value = params.get('qr');
+      if (params.get('autor') === '1') document.getElementById('src-type').value = 'autor';
+      const v = params.get('v');
+      if (v === 'local' || v === 'plain') document.getElementById('variant').value = v;
+
+      document.getElementById('demo-survey').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const res = await fetch('api/submit-survey.php', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById('survey-thanks').classList.remove('hidden');
+          e.target.querySelectorAll('input,select,textarea,button').forEach((el) => { if (el.type !== 'hidden') el.disabled = true; });
+        } else {
+          alert(data.error || 'Błąd wysyłki');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

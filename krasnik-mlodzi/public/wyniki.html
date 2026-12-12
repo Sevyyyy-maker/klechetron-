@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karta pomysłu – Kraśnik dla młodych przedsiębiorców</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="index.html" class="logo"><span class="logo-icon">K</span> Kraśnik dla młodych przedsiębiorców</a>
+      <nav>
+        <a href="index.html">Start</a>
+        <a href="mapa.html">Mapa</a>
+        <a href="ankieta.html">Ankieta</a>
+        <a href="forum.html">Forum</a>
+        <a href="wyniki.html" class="active">Karta pomysłu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Karta pomysłu / wyniki</h1>
+      <p class="text-muted mb-2">Wskaźniki liczone w PHP według jawnych wag. AI nie generuje liczb – tylko opisuje wynik. Źródła przy każdym wskaźniku.</p>
+
+      <form class="panel" id="idea-form">
+        <label for="post-select">Wybierz pomysł z forum</label>
+        <select id="post-select">
+          <option value="">— własny opis —</option>
+        </select>
+        <label for="custom-idea">Lub wpisz własny pomysł</label>
+        <input type="text" id="custom-idea" placeholder="np. Mobilna kawiarnia rowerowa" maxlength="200">
+        <button type="submit" class="btn btn-primary mt-2">Policz wynik</button>
+      </form>
+
+      <div id="results" class="hidden">
+        <h2 id="res-title" class="section-title"></h2>
+        <div class="score-grid">
+          <div class="score-card score-total">
+            <h4>Wynik łączny</h4>
+            <div class="value" id="res-total">–</div>
+            <div class="cred" id="res-cred"></div>
+          </div>
+          <div class="score-card">
+            <h4>Konkurencja (mapa)</h4>
+            <div class="value" id="res-comp">–</div>
+            <div class="cred" id="res-comp-meta"></div>
+          </div>
+          <div class="score-card">
+            <h4>Potrzeba mieszkańców</h4>
+            <div class="value" id="res-demand">–</div>
+            <div class="cred" id="res-demand-meta"></div>
+          </div>
+          <div class="score-card">
+            <h4>Opinia społeczności</h4>
+            <div class="value" id="res-comm">–</div>
+            <div class="cred" id="res-comm-meta"></div>
+          </div>
+          <div class="score-card">
+            <h4>Gotowość do zakupu</h4>
+            <div class="value" id="res-ready">–</div>
+            <div class="cred" id="res-ready-meta"></div>
+          </div>
+        </div>
+        <p class="text-muted mt-2" id="res-desc"></p>
+        <p class="mt-2"><a href="lista-chetnych.html" class="btn btn-ghost">Zapisz się na listę chętnych</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <a href="polityka.html">Polityka prywatności</a>
+      <a href="regulamin.html">Regulamin</a>
+    </div>
+  </footer>
+
+  <button type="button" id="chat-toggle">💬</button>
+  <div id="chat-window">
+    <div class="chat-header"><span>Asystent</span><button type="button" id="chat-close">×</button></div>
+    <div id="chat-messages"></div>
+    <form id="chat-form"><input type="text" id="chat-input" maxlength="500"><button type="submit">➤</button></form>
+  </div>
+
+  <script src="js/chat.js"></script>
+  <script>
+    (async function () {
+      const sel = document.getElementById('post-select');
+      try {
+        const res = await fetch('api/forum.php?sort=newest');
+        const data = await res.json();
+        (data.posts || []).forEach((p) => {
+          const o = document.createElement('option');
+          o.value = p.id;
+          o.textContent = p.title;
+          sel.appendChild(o);
+        });
+      } catch (_) {}
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('post_id')) {
+        sel.value = params.get('post_id');
+        run();
+      }
+
+      document.getElementById('idea-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        run();
+      });
+
+      async function run() {
+        const postId = sel.value;
+        const idea = document.getElementById('custom-idea').value.trim();
+        let url = 'api/results.php?';
+        if (postId) url += 'post_id=' + encodeURIComponent(postId);
+        else if (idea) url += 'idea=' + encodeURIComponent(idea);
+        else return;
+
+        const res = await fetch(url);
+        const d = await res.json();
+        document.getElementById('results').classList.remove('hidden');
+        document.getElementById('res-title').textContent = d.title;
+        document.getElementById('res-total').textContent = d.total;
+        document.getElementById('res-cred').textContent = 'Wiarygodność: ' + d.credibility;
+        document.getElementById('res-desc').textContent = d.description;
+
+        const ind = d.indicators;
+        document.getElementById('res-comp').textContent = ind.competition.score;
+        document.getElementById('res-comp-meta').textContent = ind.competition.source + ' · ' + ind.competition.credibility;
+        document.getElementById('res-demand').textContent = ind.demand.score;
+        document.getElementById('res-demand-meta').textContent = ind.demand.source + ' · ' + ind.demand.credibility;
+        document.getElementById('res-comm').textContent = ind.community.score;
+        document.getElementById('res-comm-meta').textContent = ind.community.source + ' · ' + ind.community.credibility;
+        document.getElementById('res-ready').textContent = ind.readiness.score;
+        document.getElementById('res-ready-meta').textContent = ind.readiness.source + ' · ' + ind.readiness.credibility;
+      }
+    })();
+  </script>
+</body>
+</html>

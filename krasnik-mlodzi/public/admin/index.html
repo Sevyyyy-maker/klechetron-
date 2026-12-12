@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel administratora – Kraśnik</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="../index.html" class="logo"><span class="logo-icon">K</span> Panel administratora</a>
+      <nav><a href="../index.html">Strona główna</a></nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div id="login-box">
+        <form class="panel" id="login-form" style="max-width:400px">
+          <h2>Logowanie</h2>
+          <label for="pass">Hasło</label>
+          <input type="password" id="pass" required>
+          <button type="submit" class="btn btn-primary mt-2">Zaloguj</button>
+          <div id="login-err" class="alert alert-error mt-1 hidden"></div>
+        </form>
+      </div>
+
+      <div id="admin-panel" class="hidden">
+        <div class="admin-nav">
+          <a href="#" data-view="dash" class="active">Pulpit</a>
+          <a href="#" data-view="posts">Posty forum</a>
+          <a href="#" data-view="reports">Zgłoszenia</a>
+          <a href="#" data-view="companies">Firmy</a>
+          <a href="#" id="logout">Wyloguj</a>
+        </div>
+        <div id="view-dash">
+          <h2 class="section-title">Pulpit</h2>
+          <div class="stats" id="dash-stats"></div>
+        </div>
+        <div id="view-posts" class="hidden">
+          <h2 class="section-title">Posty forum</h2>
+          <p class="text-muted mb-2">Możesz ukryć post (znika z forum) albo usunąć go trwale wraz z komentarzami i głosami.</p>
+          <div id="posts-table"></div>
+        </div>
+        <div id="view-reports" class="hidden">
+          <h2 class="section-title">Zgłoszenia moderacji</h2>
+          <div id="reports-table"></div>
+        </div>
+        <div id="view-companies" class="hidden">
+          <h2 class="section-title">Firmy</h2>
+          <div id="companies-table"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const api = '../api/admin.php';
+
+    async function post(body) {
+      const res = await fetch(api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        credentials: 'same-origin'
+      });
+      return res.json();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = await post({ action: 'login', password: document.getElementById('pass').value });
+      if (data.ok) {
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        loadDash();
+      } else {
+        const err = document.getElementById('login-err');
+        err.textContent = data.error || 'Błąd';
+        err.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logout').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await post({ action: 'logout' });
+      location.reload();
+    });
+
+    document.querySelectorAll('.admin-nav a[data-view]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('.admin-nav a[data-view]').forEach((x) => x.classList.remove('active'));
+        a.classList.add('active');
+        ['dash', 'posts', 'reports', 'companies'].forEach((v) => {
+          document.getElementById('view-' + v).classList.toggle('hidden', v !== a.dataset.view);
+        });
+        if (a.dataset.view === 'dash') loadDash();
+        if (a.dataset.view === 'posts') loadPosts();
+        if (a.dataset.view === 'reports') loadReports();
+        if (a.dataset.view === 'companies') loadCompanies();
+      });
+    });
+
+    async function loadDash() {
+      const d = await post({ action: 'dashboard' });
+      const el = document.getElementById('dash-stats');
+      el.textContent = '';
+      const items = [
+        ['Firmy', d.companies], ['Luki', d.gaps], ['Posty', d.posts],
+        ['Nowe zgłoszenia', d.reports], ['Ankiety', d.survey], ['Lista chętnych', d.waitlist]
+      ];
+      items.forEach(([label, num]) => {
+        const div = document.createElement('div');
+        div.className = 'stat';
+        const n = document.createElement('div');
+        n.className = 'num';
+        n.textContent = num ?? '–';
+        const l = document.createElement('div');
+        l.className = 'label';
+        l.textContent = label;
+        div.appendChild(n);
+        div.appendChild(l);
+        el.appendChild(div);
+      });
+    }
+
+    async function loadReports() {
+      const d = await post({ action: 'reports' });
+      const box = document.getElementById('reports-table');
+      box.textContent = '';
+      if (!d.reports || !d.reports.length) {
+        box.textContent = 'Brak zgłoszeń.';
+        return;
+      }
+      const table = document.createElement('table');
+      table.className = 'data';
+      table.innerHTML = '<tr><th>ID</th><th>Post</th><th>Powód</th><th>Status</th><th>Akcja</th></tr>';
+      d.reports.forEach((r) => {
+        const tr = document.createElement('tr');
+        ['id', 'title', 'reason', 'status'].forEach((k) => {
+          const td = document.createElement('td');
+          td.textContent = r[k] ?? r.post_id;
+          tr.appendChild(td);
+        });
+        const td = document.createElement('td');
+        if (r.status === 'new') {
+          const b1 = document.createElement('button');
+          b1.className = 'btn btn-sm btn-ghost';
+          b1.textContent = 'Przejrzyj';
+          b1.onclick = async () => { await post({ action: 'resolve_report', id: r.id, status: 'reviewed' }); loadReports(); };
+          const b2 = document.createElement('button');
+          b2.className = 'btn btn-sm btn-ghost';
+          b2.textContent = 'Ukryj post';
+          b2.onclick = async () => { await post({ action: 'resolve_report', id: r.id, status: 'reviewed', hide_post: true }); loadReports(); };
+          td.appendChild(b1);
+          td.appendChild(b2);
+        }
+        tr.appendChild(td);
+        table.appendChild(tr);
+      });
+      box.appendChild(table);
+    }
+
+    async function loadCompanies() {
+      const d = await post({ action: 'companies' });
+      const box = document.getElementById('companies-table');
+      box.textContent = '';
+      const table = document.createElement('table');
+      table.className = 'data';
+      table.innerHTML = '<tr><th>ID</th><th>Nazwa</th><th>PKD</th><th>Adres</th><th>Źródło</th><th>Aktywna</th><th></th></tr>';
+      (d.companies || []).forEach((c) => {
+        const tr = document.createElement('tr');
+        [c.id, c.name, c.pkd_code, c.address, c.source, c.is_active ? 'tak' : 'nie'].forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = v ?? '';
+          tr.appendChild(td);
+        });
+        const td = document.createElement('td');
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm btn-ghost';
+        b.textContent = 'Przełącz';
+        b.onclick = async () => { await post({ action: 'toggle_company', id: c.id }); loadCompanies(); };
+        td.appendChild(b);
+        tr.appendChild(td);
+        table.appendChild(tr);
+      });
+      box.appendChild(table);
+    }
+
+    async function loadPosts() {
+      const d = await post({ action: 'posts' });
+      const box = document.getElementById('posts-table');
+      box.textContent = '';
+      if (!d.posts || !d.posts.length) {
+        box.textContent = 'Brak postów.';
+        return;
+      }
+      const table = document.createElement('table');
+      table.className = 'data';
+      const head = document.createElement('tr');
+      ['ID', 'Tytuł', 'Autor', 'Głosy', 'Status', 'Data', 'Akcje'].forEach((h) => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        head.appendChild(th);
+      });
+      table.appendChild(head);
+
+      d.posts.forEach((p) => {
+        const tr = document.createElement('tr');
+        const cells = [
+          p.id,
+          p.title,
+          p.nickname || '—',
+          '+' + (p.upvotes || 0) + ' / −' + (p.downvotes || 0),
+          p.is_hidden == 1 ? 'ukryty' : (p.is_reported == 1 ? 'zgłoszony' : 'widoczny'),
+          p.created_at || ''
+        ];
+        cells.forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+
+        const td = document.createElement('td');
+        td.style.whiteSpace = 'nowrap';
+
+        if (p.is_hidden == 1) {
+          const showBtn = document.createElement('button');
+          showBtn.className = 'btn btn-sm btn-ghost';
+          showBtn.textContent = 'Pokaż';
+          showBtn.onclick = async () => {
+            await post({ action: 'unhide_post', id: p.id });
+            loadPosts();
+          };
+          td.appendChild(showBtn);
+        } else {
+          const hideBtn = document.createElement('button');
+          hideBtn.className = 'btn btn-sm btn-ghost';
+          hideBtn.textContent = 'Ukryj';
+          hideBtn.onclick = async () => {
+            await post({ action: 'hide_post', id: p.id });
+            loadPosts();
+          };
+          td.appendChild(hideBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-sm btn-ghost';
+        delBtn.textContent = 'Usuń';
+        delBtn.style.marginLeft = '0.35rem';
+        delBtn.onclick = async () => {
+          if (!confirm('Na pewno trwale usunąć post „' + p.title + '”? Tej operacji nie cofniesz.')) return;
+          const res = await post({ action: 'delete_post', id: p.id });
+          if (res.ok) loadPosts();
+          else alert(res.error || 'Nie udało się usunąć');
+        };
+        td.appendChild(delBtn);
+
+        tr.appendChild(td);
+        table.appendChild(tr);
+      });
+      box.appendChild(table);
+    }
+
+    // auto-try session
+    post({ action: 'dashboard' }).then((d) => {
+      if (!d.need_login && d.companies !== undefined) {
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        loadDash();
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>

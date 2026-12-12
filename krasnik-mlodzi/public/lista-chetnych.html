@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista chętnych – Kraśnik dla młodych przedsiębiorców</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="index.html" class="logo"><span class="logo-icon">K</span> Kraśnik dla młodych przedsiębiorców</a>
+      <nav>
+        <a href="index.html">Start</a>
+        <a href="mapa.html">Mapa</a>
+        <a href="ankieta.html">Ankieta</a>
+        <a href="forum.html">Forum</a>
+        <a href="wyniki.html">Karta pomysłu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Lista chętnych</h1>
+      <p class="text-muted mb-2">Zostaw kontakt, jeśli chcesz dostać informację, gdy podobna usługa wystartuje lokalnie. Administrator danych: operator platformy (projekt lokalny).</p>
+
+      <form class="panel" id="wait-form">
+        <label for="name">Imię</label>
+        <input type="text" id="name" name="name" required minlength="2" maxlength="120">
+        <label for="contact">E-mail lub telefon</label>
+        <input type="text" id="contact" name="contact" required minlength="5" maxlength="180">
+        <label for="idea">Pomysł / branża (opcjonalnie)</label>
+        <input type="text" id="idea" name="idea_ref" maxlength="100">
+        <div class="checkbox-row">
+          <input type="checkbox" id="rodo" name="rodo_consent" value="1" required>
+          <label for="rodo">Wyrażam zgodę na przetwarzanie podanych danych w celu kontaktu w sprawie usług lokalnych (RODO). Mogę cofnąć zgodę, kontaktując się z administratorem.</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Zapisz się</button>
+        <div id="wait-msg" class="mt-1"></div>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><a href="polityka.html">Polityka prywatności</a></div>
+  </footer>
+
+  <script>
+    document.getElementById('wait-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('wait-msg');
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        contact: document.getElementById('contact').value.trim(),
+        idea_ref: document.getElementById('idea').value.trim(),
+        rodo_consent: document.getElementById('rodo').checked
+      };
+      const res = await fetch('api/waitlist.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        msg.className = 'alert alert-success';
+        msg.textContent = data.message;
+        e.target.reset();
+      } else {
+        msg.className = 'alert alert-error';
+        msg.textContent = data.error || 'Błąd';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kraśnik dla młodych przedsiębiorców</title>
+  <meta name="description" content="Sprawdź, czy Twój pomysł na usługę ma szansę w Kraśniku. Mapa firm, ankieta mieszkańców, forum pomysłów i analiza AI.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">K</span>
+        Kraśnik dla młodych przedsiębiorców
+      </a>
+      <nav>
+        <a href="index.html" class="active">Start</a>
+        <a href="mapa.html">Mapa</a>
+        <a href="ankieta.html">Ankieta</a>
+        <a href="forum.html">Forum</a>
+        <a href="wyniki.html">Karta pomysłu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <h1>Sprawdź swój pomysł na biznes w Kraśniku</h1>
+          <p class="lead">
+            Zanim zainwestujesz, zobacz: kto już działa w Twojej branży, czego
+            brakuje mieszkańcom i co myślą inni młodzi przedsiębiorcy. Platforma
+            porządkuje dane i podaje źródła – decyzja zawsze należy do Ciebie.
+          </p>
+          <div class="hero-actions">
+            <a href="wyniki.html" class="btn btn-primary">Sprawdź pomysł</a>
+            <button type="button" class="btn btn-ghost" id="open-chat-hero">Zapytaj asystenta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Trzy elementy platformy</h2>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon">🗺</div>
+            <h3>Mapa</h3>
+            <p>Firmy z rejestrów i OpenStreetMap, luki rynkowe oraz miejsca o dużym ruchu i małej konkurencji. Każdy punkt ma podane źródło.</p>
+            <a href="mapa.html">Otwórz mapę →</a>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">📋</div>
+            <h3>Ankieta</h3>
+            <p>Krótka ankieta wśród mieszkańców pokazuje, czego naprawdę im brakuje. Jest anonimowa.</p>
+            <a href="ankieta.html">Wypełnij ankietę →</a>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">💬</div>
+            <h3>Forum</h3>
+            <p>Publikuj pomysły, głosuj i komentuj. Każdy pomysł dostaje ocenę AI z uzasadnieniem i poziomem wiarygodności.</p>
+            <a href="forum.html">Przejdź do forum →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Dane w bazie</h2>
+        <div class="stats" id="stats-cards">
+          <div class="stat"><div class="num" id="stat-firmy">–</div><div class="label">Firmy</div></div>
+          <div class="stat"><div class="num" id="stat-luki">–</div><div class="label">Luki rynkowe</div></div>
+          <div class="stat"><div class="num" id="stat-hotspoty">–</div><div class="label">Hotspoty</div></div>
+          <div class="stat"><div class="num" id="stat-ankiety">–</div><div class="label">Odpowiedzi ankiet</div></div>
+          <div class="stat"><div class="num" id="stat-posty">–</div><div class="label">Posty na forum</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <a href="polityka.html">Polityka prywatności</a>
+        <a href="regulamin.html">Regulamin forum</a>
+        <a href="lista-chetnych.html">Lista chętnych</a>
+        <a href="admin/">Panel admina</a>
+      </p>
+      <p class="mt-1">© Kraśnik dla młodych przedsiębiorców · Dane orientacyjne, decyzja należy do Ciebie</p>
+    </div>
+  </footer>
+
+  <button type="button" id="chat-toggle" aria-label="Otwórz chat">💬</button>
+  <div id="chat-window" role="dialog" aria-label="Asystent">
+    <div class="chat-header">
+      <span>Asystent platformy</span>
+      <button type="button" id="chat-close" aria-label="Zamknij">×</button>
+    </div>
+    <div id="chat-messages"></div>
+    <form id="chat-form">
+      <input type="text" id="chat-input" placeholder="Zadaj pytanie…" autocomplete="off" maxlength="500">
+      <button type="submit" aria-label="Wyślij">➤</button>
+    </form>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/chat.js"></script>
+  <script>
+    document.getElementById('open-chat-hero')?.addEventListener('click', () => {
+      document.getElementById('chat-window').classList.add('open');
+    });
+  </script>
+</body>
+</html>
